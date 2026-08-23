@@ -1,5 +1,6 @@
 import type { GameState } from "@/lib/gameState";
 import type { Obstacle } from "@/lib/gameTypes";
+import { getLevel } from "@/lib/levels";
 import { WEAPONS } from "@/lib/weapons";
 import {
   CAVE_DOOR_COST,
@@ -30,13 +31,14 @@ export function openDoor(
     callbacks.setMessage("CAVE DOOR OPENED", 2200, playerNum);
     callbacks.syncWeaponUi();
     if (!s.toxicZombieSpawned) {
-      const hp = 30 + s.round * 15;
+      const lvl = getLevel(s.levelId);
+      const hp = (30 + s.round * 15) * lvl.hpMul;
       s.zombies.push({
         x: GENERATOR_POS.x - 60,
         y: GENERATOR_POS.y,
         hp,
         maxHp: hp,
-        speed: 45 + s.round * 3,
+        speed: (45 + s.round * 3) * lvl.speedMul,
         radius: 18,
         type: "toxic",
       });
@@ -45,7 +47,7 @@ export function openDoor(
         y: GENERATOR_POS.y,
         hp,
         maxHp: hp,
-        speed: 45 + s.round * 3,
+        speed: (45 + s.round * 3) * lvl.speedMul,
         radius: 18,
         type: "toxic",
       });
