@@ -32,19 +32,21 @@ bun run preview
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start development server |
-| `bun run build` | Build for production |
+| Command             | Description               |
+| ------------------- | ------------------------- |
+| `bun run dev`       | Start development server  |
+| `bun run build`     | Build for production      |
 | `bun run build:dev` | Build in development mode |
-| `bun run preview` | Preview production build |
-| `bun run lint` | Run ESLint |
-| `bun run format` | Format code with Prettier |
+| `bun run preview`   | Preview production build  |
+| `bun run lint`      | Run ESLint                |
+| `bun run format`    | Format code with Prettier |
 
 ## Features
 
 - Wave-based survival gameplay
-- 5 unlockable weapons (Pistol, SMG, Shotgun, Battle Rifle, Heavy MG)
+- Single-player and split-screen co-op (Player 2 revive mechanic)
+- Gamepad/controller support
+- 5 unlockable weapons (M1911 Sidearm, SMG, Shotgun, Rifle, LMG)
 - 7 zombie types (Walkers, Runners, Brutes, Fire, Toxic, Fire Miniboss, Toxic Miniboss)
 - Boss fight — "THE HARBINGER" with 2 phases and sprint attack
 - Totem/easter egg progression system leading to the boss
@@ -59,3 +61,16 @@ bun run preview
 - 8-bit procedural sound engine (Web Audio API)
 - Touch controls for mobile with haptics
 - Points system for weapon purchases
+- Settings menu: music/SFX toggles, camera zoom, plus mobile options (light intensity, haptic feedback, thumbstick size)
+
+## Controls
+
+| Action       | Desktop           | Mobile        |
+| ------------ | ----------------- | ------------- |
+| Move         | WASD              | Left stick    |
+| Aim          | Mouse             | Right stick   |
+| Fire         | Left mouse button | Right stick   |
+| Reload       | R                 | Reload button |
+| Use stations | E                 | Use button    |
+
+Player 2 in split-screen co-op can use a gamepad.
