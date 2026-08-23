@@ -12,6 +12,7 @@ import { WEAPONS } from "@/lib/weapons";
 import { TouchControls } from "@/components/TouchControls";
 import { createInitialState } from "@/lib/gameState";
 import type { GameState } from "@/lib/gameState";
+import { DEFAULT_LEVEL_ID, getLevel, waveCount, type LevelId } from "@/lib/levels";
 import {
   movePlayer1 as moveP1,
   movePlayer2 as moveP2,
@@ -87,6 +88,7 @@ export function ZombieGame() {
   const startGameRef = useRef<() => void>(() => {});
   const [menuMode, setMenuMode] = useState<"main" | "splitLobby">("main");
   const [gameMode, setGameMode] = useState<"single" | "split">("single");
+  const [levelId, setLevelId] = useState<LevelId>(DEFAULT_LEVEL_ID);
   const [controllerConnected, setControllerConnected] = useState(false);
   const [uiState, setUiState] = useState({
     hp: 100,
@@ -148,6 +150,8 @@ export function ZombieGame() {
   settingsRef.current = settings;
 
   const stateRef = useRef<GameState>(createInitialState());
+  const levelIdRef = useRef(levelId);
+  levelIdRef.current = levelId;
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -385,7 +389,7 @@ export function ZombieGame() {
 
     function startRound(r: number) {
       s.round = r;
-      const count = Math.floor(6 + r * 4 + Math.pow(r, 1.4));
+      const count = waveCount(r, s.levelId);
       s.zombiesToSpawn = count;
       s.zombiesAlive = 0;
       s.spawnCooldown = 500;
@@ -400,6 +404,7 @@ export function ZombieGame() {
     function beginGame() {
       if (s.started) return;
       s.started = true;
+      s.levelId = levelIdRef.current;
       s.mouse.down = false;
       s.lastShot = performance.now();
       s.lastShot2 = performance.now();
@@ -1077,7 +1082,7 @@ export function ZombieGame() {
               }
               s.zombies.length = 0;
               s.zombiesAlive = 0;
-              s.zombiesToSpawn = Math.floor(6 + s.round * 4 + Math.pow(s.round, 1.4));
+              s.zombiesToSpawn = waveCount(s.round, s.levelId);
               // spawn dark ether portal at core totem position
               s.portalActive = true;
               s.portalPos = { x: MAP_W / 2, y: SURFACE_CENTER_Y };
@@ -1581,8 +1586,9 @@ export function ZombieGame() {
               hit = true;
               tb.spawned = true;
               const zType = tb.color === "red" ? "redPoolMiniboss" : "bluePoolMiniboss";
-              const hp = (30 + s.round * 15) * 3;
-              const speed = 55 + s.round * 3;
+              const lvl = getLevel(s.levelId);
+              const hp = (30 + s.round * 15) * 3 * lvl.hpMul;
+              const speed = (55 + s.round * 3) * lvl.speedMul;
               const radius = 22;
               s.zombies.push({ x: tb.x, y: tb.y, hp, maxHp: hp, speed, radius, type: zType });
               s.zombiesAlive++;
@@ -2575,6 +2581,8 @@ export function ZombieGame() {
           menuMode={menuMode}
           isMobile={isMobile}
           controllerConnected={controllerConnected}
+          levelId={levelId}
+          onSetLevel={setLevelId}
           onStartSingle={() => {
             stateRef.current.gameMode = "single";
             setGameMode("single");

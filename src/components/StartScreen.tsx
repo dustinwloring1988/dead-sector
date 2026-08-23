@@ -1,9 +1,12 @@
 import { Gamepad2, Monitor, Settings, Skull, Users, Zap } from "lucide-react";
+import { LEVELS, type LevelId } from "@/lib/levels";
 
 type StartScreenProps = {
   menuMode: "main" | "splitLobby";
   isMobile: boolean;
   controllerConnected: boolean;
+  levelId: LevelId;
+  onSetLevel: (id: LevelId) => void;
   onStartSingle: () => void;
   onStartSplit: () => void;
   onSetMenuMode: (mode: "main" | "splitLobby") => void;
@@ -30,6 +33,8 @@ export function StartScreen({
   menuMode,
   isMobile,
   controllerConnected,
+  levelId,
+  onSetLevel,
   onStartSingle,
   onStartSplit,
   onSetMenuMode,
@@ -119,6 +124,28 @@ export function StartScreen({
                   </button>
                 </div>
               )}
+
+              <div className="mt-6">
+                <p className="text-[10px] font-bold tracking-[0.25em] text-[#a89060]">
+                  SELECT LEVEL
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(Object.keys(LEVELS) as LevelId[]).map((id) => (
+                    <button
+                      key={id}
+                      onClick={() => onSetLevel(id)}
+                      className={`cursor-pointer border px-4 py-2 text-xs font-bold tracking-[0.18em] transition-colors ${
+                        levelId === id
+                          ? "border-[#c9a24a] bg-[#c9a24a]/15 text-[#e0c46f]"
+                          : "border-[#c9a24a]/30 text-[#a89060] hover:border-[#c9a24a]/60"
+                      }`}
+                    >
+                      {LEVELS[id].name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs leading-5 text-[#827c6c]">{LEVELS[levelId].blurb}</p>
+              </div>
 
               <button
                 onClick={onOpenSettings}

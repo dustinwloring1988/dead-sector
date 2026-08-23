@@ -8,6 +8,7 @@ import {
 } from "@/lib/mapData";
 import { circleRectOverlap, isInCave, isInGolfRoom, getZombiePursuitTarget } from "@/lib/physicsUtils";
 import { soundEngine } from "@/lib/soundEngine";
+import { getLevel } from "@/lib/levels";
 
 // ─── Spawn position helpers ───────────────────────────────────────────────────
 
@@ -48,6 +49,7 @@ function findSpawnPosition(
 
 export function spawnZombie(s: GameState, portalPhase?: boolean) {
   const { x: cx, y: cy } = findSpawnPosition(s, true);
+  const lvl = getLevel(s.levelId);
   let type: Zombie["type"] = "walker";
   const rr = Math.random();
   if (portalPhase) {
@@ -61,17 +63,17 @@ export function spawnZombie(s: GameState, portalPhase?: boolean) {
     else if (s.round >= 3 && rr < 0.22) type = "runner";
     else if (s.round >= 3 && rr < 0.12) type = "runner";
   }
-  let hp = 30 + s.round * 15;
-  let speed = 50 + s.round * 3;
+  let hp = (30 + s.round * 15) * lvl.hpMul;
+  let speed = (50 + s.round * 3) * lvl.speedMul;
   let radius = 16;
   if (type === "runner") {
     hp *= 0.6;
-    speed = 130 + s.round * 6;
+    speed = (130 + s.round * 6) * lvl.speedMul;
     radius = 13;
   }
   if (type === "brute") {
     hp *= 3.5;
-    speed = 45 + s.round * 3;
+    speed = (45 + s.round * 3) * lvl.speedMul;
     radius = 24;
   }
   if (type === "fire" || type === "toxic") {
@@ -83,8 +85,9 @@ export function spawnZombie(s: GameState, portalPhase?: boolean) {
 
 export function spawnFireZombie(s: GameState) {
   const { x: cx, y: cy } = findSpawnPosition(s, false);
-  const hp = 30 + s.round * 15;
-  const speed = 50 + s.round * 3;
+  const lvl = getLevel(s.levelId);
+  const hp = (30 + s.round * 15) * lvl.hpMul;
+  const speed = (50 + s.round * 3) * lvl.speedMul;
   const radius = 16;
   s.zombies.push({ x: cx, y: cy, hp, maxHp: hp, speed, radius, type: "fire" });
   s.zombiesAlive++;
@@ -96,8 +99,9 @@ export function spawnFireMiniboss(
   setMessage: (m: string, ms?: number, target?: 0 | 1 | 2) => void,
 ) {
   const { x: cx, y: cy } = findSpawnPosition(s, false);
-  const hp = (30 + s.round * 15) * 3;
-  const speed = 50 + s.round * 3;
+  const lvl = getLevel(s.levelId);
+  const hp = (30 + s.round * 15) * 3 * lvl.hpMul;
+  const speed = (50 + s.round * 3) * lvl.speedMul;
   const radius = 24;
   s.zombies.push({ x: cx, y: cy, hp, maxHp: hp, speed, radius, type: "fireMiniboss" });
   s.zombiesAlive++;
@@ -114,8 +118,9 @@ export function spawnToxicMiniboss(
 ) {
   const cx = CAVE_RECT.x + CAVE_RECT.w / 2 + (Math.random() - 0.5) * 300;
   const cy = CAVE_RECT.y + CAVE_RECT.h / 2 + (Math.random() - 0.5) * 200;
-  const hp = (30 + s.round * 15) * 3;
-  const speed = 45 + s.round * 3;
+  const lvl = getLevel(s.levelId);
+  const hp = (30 + s.round * 15) * 3 * lvl.hpMul;
+  const speed = (45 + s.round * 3) * lvl.speedMul;
   const radius = 22;
   s.zombies.push({ x: cx, y: cy, hp, maxHp: hp, speed, radius, type: "toxicMiniboss" });
   s.zombiesAlive++;
@@ -226,14 +231,14 @@ export function updateZombies(
     // Player 1 collision damage
     const playerDist = Math.hypot(s.player.x - z.x, s.player.y - z.y) || 1;
     if (s.player.hp > 0 && playerDist < z.radius + s.player.r) {
-      callbacks.damagePlayer(zombieDamage(z));
+      callbacks.damagePlayer(zombieDamage(s, z));
     }
 
     // Player 2 collision damage
     if (s.gameMode === "split" && s.player2Alive) {
       const p2dist = Math.hypot(s.player2.x - z.x, s.player2.y - z.y) || 1;
       if (p2dist < z.radius + s.player2.r) {
-        callbacks.damagePlayer2(zombieDamage(z));
+        callbacks.damagePlayer2(zombieDamage(s, z));
       }
     }
 
@@ -381,20 +386,22 @@ function findClosestPlayer(s: GameState, z: Zombie): { x: number; y: number } {
   return { x: targetPx, y: targetPy };
 }
 
-function zombieDamage(z: Zombie): number {
-  return z.type === "brute"
-    ? 25
-    : z.type === "fireMiniboss"
-      ? 20
-      : z.type === "toxicMiniboss"
-        ? 18
-        : z.type === "redPoolMiniboss" || z.type === "bluePoolMiniboss"
+function zombieDamage(s: GameState, z: Zombie): number {
+  const base =
+    z.type === "brute"
+      ? 25
+      : z.type === "fireMiniboss"
+        ? 20
+        : z.type === "toxicMiniboss"
           ? 18
-          : z.type === "runner"
-            ? 12
-            : z.type === "ghost" || z.type === "underworld"
-              ? 10
-              : 15;
+          : z.type === "redPoolMiniboss" || z.type === "bluePoolMiniboss"
+            ? 18
+            : z.type === "runner"
+              ? 12
+              : z.type === "ghost" || z.type === "underworld"
+                ? 10
+                : 15;
+  return Math.round(base * getLevel(s.levelId).dmgMul);
 }
 
 function separateZombies(zombies: Zombie[]) {

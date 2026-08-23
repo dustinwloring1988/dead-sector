@@ -9,6 +9,7 @@ import type {
   CaveGenerator,
 } from "@/lib/gameTypes";
 import { WEAPONS } from "@/lib/weapons";
+import { DEFAULT_LEVEL_ID, type LevelId } from "@/lib/levels";
 import {
   MAP_W,
   SURFACE_CENTER_Y,
@@ -185,6 +186,7 @@ export type GameState = {
 
   // Game mode & state
   gameMode: "single" | "split";
+  levelId: LevelId;
   round: number;
   zombiesToSpawn: number;
   zombiesAlive: number;
@@ -351,6 +353,7 @@ export function createInitialState(): GameState {
     shotsFired: 0,
     shotsHit: 0,
     gameMode: "single",
+    levelId: DEFAULT_LEVEL_ID,
     player2: {
       x: MAP_W / 2 + 100,
       y: SURFACE_CENTER_Y,
